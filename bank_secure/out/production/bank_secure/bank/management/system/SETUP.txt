@@ -1,0 +1,20 @@
+1. Run schema.sql in MySQL (WARNING: it deletes the old database).
+
+2. Create a limited database user (choose your own password):
+   CREATE USER 'bankapp'@'localhost' IDENTIFIED BY 'choose_a_password';
+   GRANT SELECT, INSERT, UPDATE ON bankmanegementsystem.* TO 'bankapp'@'localhost';
+
+3. In a terminal, in your project folder, create the certificate
+   (replace choose_another_password; keytool comes with Java):
+   keytool -genkeypair -alias bank -keyalg RSA -keysize 2048 -validity 365 -storetype PKCS12 -keystore server.p12 -storepass choose_another_password -dname CN=localhost -ext SAN=dns:localhost
+   keytool -exportcert -alias bank -keystore server.p12 -storepass choose_another_password -file bank.cer
+   keytool -importcert -noprompt -alias bank -file bank.cer -storetype PKCS12 -keystore client.p12 -storepass changeit
+
+4. BankServer run configuration, environment variables:
+   DB_USER=bankapp;DB_PASSWORD=choose_a_password;KEYSTORE_PASSWORD=choose_another_password
+
+5. Run BankServer, then Login.
+
+Never upload server.p12 or passwords to GitHub (add server.p12 to .gitignore).
+Another computer: set HOST in BankClient.java to the server's IP, recreate the certificate
+with -ext SAN=ip:THAT_IP, and copy only client.p12 to the other computer.
